@@ -22,33 +22,33 @@ import PrestigePanel from "@/components/PrestigePanel";
 
 export default function Home() {
   const [gameState, setGameState] = useState<GameState>({
-    gold: new Decimal(0),
+    rubles: new Decimal(0),
     experience: new Decimal(0),
-    level: 1,
-    clickValue: new Decimal(1),
-    goldPerSecond: new Decimal(0),
-    totalGoldEarned: new Decimal(0),
-    rank: "Iron",
+    pmcLevel: 1,
+    lootValue: new Decimal(1),
+    rublesPerSecond: new Decimal(0),
+    totalRublesEarned: new Decimal(0),
+    rank: "Scav",
     division: 1,
-    leaguePoints: 0,
+    experiencePoints: 0,
     upgrades: {},
-    // Prestige system
-    masteryPoints: new Decimal(0),
-    totalMasteryPoints: new Decimal(0),
-    seasonCount: 1,
-    masteryUpgrades: {},
+    // Wipe system
+    skillPoints: new Decimal(0),
+    totalSkillPoints: new Decimal(0),
+    wipeCount: 1,
+    hideoutUpgrades: {},
   });
 
-  const [lastHitEffect, setLastHitEffect] = useState(false);
+  const [extractionEffect, setExtractionEffect] = useState(false);
 
   // Load game data from localStorage
   useEffect(() => {
-    const savedData = localStorage.getItem('lol-clicker-save');
+    const savedData = localStorage.getItem('eft-clicker-save');
     if (savedData) {
       try {
         const parsed = JSON.parse(savedData);
-        const upgrades: { [itemId: string]: Decimal } = {};
-        const masteryUpgrades: { [upgradeId: string]: Decimal } = {};
+        const upgrades: { [gearId: string]: Decimal } = {};
+        const hideoutUpgrades: { [upgradeId: string]: Decimal } = {};
         
         // Convert saved upgrade data back to Decimal
         if (parsed.upgrades) {
@@ -57,29 +57,29 @@ export default function Home() {
           });
         }
         
-        // Convert saved mastery upgrade data back to Decimal
-        if (parsed.masteryUpgrades) {
-          Object.keys(parsed.masteryUpgrades).forEach(key => {
-            masteryUpgrades[key] = new Decimal(parsed.masteryUpgrades[key] || 0);
+        // Convert saved hideout upgrade data back to Decimal
+        if (parsed.hideoutUpgrades) {
+          Object.keys(parsed.hideoutUpgrades).forEach(key => {
+            hideoutUpgrades[key] = new Decimal(parsed.hideoutUpgrades[key] || 0);
           });
         }
         
         setGameState(prev => ({
           ...prev,
-          gold: new Decimal(parsed.gold || 0),
+          rubles: new Decimal(parsed.rubles || 0),
           experience: new Decimal(parsed.experience || 0),
-          level: parsed.level || 1,
-          clickValue: calculateClickValue(upgrades),
-          goldPerSecond: calculatePassiveGold(upgrades),
-          totalGoldEarned: new Decimal(parsed.totalGoldEarned || 0),
-          rank: parsed.rank || "Iron",
+          pmcLevel: parsed.pmcLevel || 1,
+          lootValue: calculateClickValue(upgrades),
+          rublesPerSecond: calculatePassiveGold(upgrades),
+          totalRublesEarned: new Decimal(parsed.totalRublesEarned || 0),
+          rank: parsed.rank || "Scav",
           division: parsed.division || 1,
-          leaguePoints: parsed.leaguePoints || 0,
+          experiencePoints: parsed.experiencePoints || 0,
           upgrades,
-          masteryPoints: new Decimal(parsed.masteryPoints || 0),
-          totalMasteryPoints: new Decimal(parsed.totalMasteryPoints || 0),
-          seasonCount: parsed.seasonCount || 1,
-          masteryUpgrades,
+          skillPoints: new Decimal(parsed.skillPoints || 0),
+          totalSkillPoints: new Decimal(parsed.totalSkillPoints || 0),
+          wipeCount: parsed.wipeCount || 1,
+          hideoutUpgrades,
         }));
       } catch (error) {
         console.error('Failed to load save data:', error);
@@ -90,33 +90,33 @@ export default function Home() {
   // Auto-save functionality
   useEffect(() => {
     const saveInterval = setInterval(() => {
-      const upgrades: { [itemId: string]: string } = {};
+      const upgrades: { [gearId: string]: string } = {};
       Object.keys(gameState.upgrades).forEach(key => {
         upgrades[key] = gameState.upgrades[key].toString();
       });
       
-      const masteryUpgrades: { [upgradeId: string]: string } = {};
-      Object.keys(gameState.masteryUpgrades).forEach(key => {
-        masteryUpgrades[key] = gameState.masteryUpgrades[key].toString();
+      const hideoutUpgrades: { [upgradeId: string]: string } = {};
+      Object.keys(gameState.hideoutUpgrades).forEach(key => {
+        hideoutUpgrades[key] = gameState.hideoutUpgrades[key].toString();
       });
       
       const saveData = {
-        gold: gameState.gold.toString(),
+        rubles: gameState.rubles.toString(),
         experience: gameState.experience.toString(),
-        level: gameState.level,
-        clickValue: gameState.clickValue.toString(),
-        goldPerSecond: gameState.goldPerSecond.toString(),
-        totalGoldEarned: gameState.totalGoldEarned.toString(),
+        pmcLevel: gameState.pmcLevel,
+        lootValue: gameState.lootValue.toString(),
+        rublesPerSecond: gameState.rublesPerSecond.toString(),
+        totalRublesEarned: gameState.totalRublesEarned.toString(),
         rank: gameState.rank,
         division: gameState.division,
-        leaguePoints: gameState.leaguePoints,
+        experiencePoints: gameState.experiencePoints,
         upgrades,
-        masteryPoints: gameState.masteryPoints.toString(),
-        totalMasteryPoints: gameState.totalMasteryPoints.toString(),
-        seasonCount: gameState.seasonCount,
-        masteryUpgrades,
+        skillPoints: gameState.skillPoints.toString(),
+        totalSkillPoints: gameState.totalSkillPoints.toString(),
+        wipeCount: gameState.wipeCount,
+        hideoutUpgrades,
       };
-      localStorage.setItem('lol-clicker-save', JSON.stringify(saveData));
+      localStorage.setItem('eft-clicker-save', JSON.stringify(saveData));
     }, 5000); // Save every 5 seconds
 
     return () => clearInterval(saveInterval);
@@ -124,30 +124,30 @@ export default function Home() {
 
   // Passive income generation
   useEffect(() => {
-    if (gameState.goldPerSecond.gt(0)) {
+    if (gameState.rublesPerSecond.gt(0)) {
       const interval = setInterval(() => {
         setGameState(prev => ({
           ...prev,
-          gold: prev.gold.add(prev.goldPerSecond),
-          totalGoldEarned: prev.totalGoldEarned.add(prev.goldPerSecond),
+          rubles: prev.rubles.add(prev.rublesPerSecond),
+          totalRublesEarned: prev.totalRublesEarned.add(prev.rublesPerSecond),
         }));
       }, 1000);
 
       return () => clearInterval(interval);
     }
-  }, [gameState.goldPerSecond]);
+  }, [gameState.rublesPerSecond]);
 
-  // Update level when experience changes
+  // Update PMC level when experience changes
   useEffect(() => {
     const newLevel = calculateLevel(gameState.experience);
-    if (newLevel !== gameState.level) {
-      setGameState(prev => ({ ...prev, level: newLevel }));
+    if (newLevel !== gameState.pmcLevel) {
+      setGameState(prev => ({ ...prev, pmcLevel: newLevel }));
     }
-  }, [gameState.experience, gameState.level]);
+  }, [gameState.experience, gameState.pmcLevel]);
 
-  // Update rank when LP changes
+  // Update rank when XP changes
   useEffect(() => {
-    const rankInfo = calculateRank(gameState.leaguePoints);
+    const rankInfo = calculateRank(gameState.experiencePoints);
     if (rankInfo.rank !== gameState.rank || rankInfo.division !== gameState.division) {
       setGameState(prev => ({
         ...prev,
@@ -155,110 +155,110 @@ export default function Home() {
         division: rankInfo.division,
       }));
     }
-  }, [gameState.leaguePoints, gameState.rank, gameState.division]);
+  }, [gameState.experiencePoints, gameState.rank, gameState.division]);
 
-  // Handle item purchase
+  // Handle gear purchase
   const purchaseItem = useCallback((item: Item) => {
     const currentLevel = gameState.upgrades[item.id] || new Decimal(0);
-    const masteryBonus = calculateMasteryBonus(gameState.masteryUpgrades);
-    const cost = calculateUpgradeCost(item, currentLevel).mul(masteryBonus.itemDiscount);
+    const hideoutBonus = calculateMasteryBonus(gameState.hideoutUpgrades);
+    const cost = calculateUpgradeCost(item, currentLevel).mul(hideoutBonus.itemDiscount);
     
-    if (gameState.gold.gte(cost)) {
+    if (gameState.rubles.gte(cost)) {
       setGameState(prev => {
         const newUpgrades = { ...prev.upgrades };
         newUpgrades[item.id] = currentLevel.add(1);
         
         return {
           ...prev,
-          gold: prev.gold.sub(cost),
+          rubles: prev.rubles.sub(cost),
           upgrades: newUpgrades,
-          clickValue: calculateClickValue(newUpgrades),
-          goldPerSecond: calculatePassiveGold(newUpgrades),
+          lootValue: calculateClickValue(newUpgrades),
+          rublesPerSecond: calculatePassiveGold(newUpgrades),
         };
       });
     }
-  }, [gameState.gold, gameState.upgrades, gameState.masteryUpgrades]);
+  }, [gameState.rubles, gameState.upgrades, gameState.hideoutUpgrades]);
 
-  // Handle season reset (prestige)
+  // Handle wipe reset (prestige)
   const handlePrestige = useCallback(() => {
-    const masteryPointsGained = calculateMasteryPointsGained(gameState.totalGoldEarned, gameState.leaguePoints);
-    const masteryBonus = calculateMasteryBonus(gameState.masteryUpgrades);
+    const skillPointsGained = calculateMasteryPointsGained(gameState.totalRublesEarned, gameState.pmcLevel);
+    const hideoutBonus = calculateMasteryBonus(gameState.hideoutUpgrades);
     
     setGameState(prev => ({
       // Reset core progression
-      gold: masteryBonus.startingGold,
+      rubles: hideoutBonus.startingGold,
       experience: new Decimal(0),
-      level: 1,
-      clickValue: calculateClickValue({}),
-      goldPerSecond: calculatePassiveGold({}),
-      totalGoldEarned: new Decimal(0),
-      rank: "Iron",
+      pmcLevel: 1,
+      lootValue: calculateClickValue({}),
+      rublesPerSecond: calculatePassiveGold({}),
+      totalRublesEarned: new Decimal(0),
+      rank: "Scav",
       division: 1,
-      leaguePoints: 0,
+      experiencePoints: 0,
       upgrades: {},
       
-      // Keep mastery progression
-      masteryPoints: prev.masteryPoints.add(masteryPointsGained),
-      totalMasteryPoints: prev.totalMasteryPoints.add(masteryPointsGained),
-      seasonCount: prev.seasonCount + 1,
-      masteryUpgrades: prev.masteryUpgrades,
+      // Keep hideout progression
+      skillPoints: prev.skillPoints.add(skillPointsGained),
+      totalSkillPoints: prev.totalSkillPoints.add(skillPointsGained),
+      wipeCount: prev.wipeCount + 1,
+      hideoutUpgrades: prev.hideoutUpgrades,
     }));
-  }, [gameState.totalGoldEarned, gameState.leaguePoints, gameState.masteryUpgrades]);
+  }, [gameState.totalRublesEarned, gameState.pmcLevel, gameState.hideoutUpgrades]);
 
-  // Handle mastery upgrade purchase
-  const purchaseMasteryUpgrade = useCallback((upgrade: MasteryUpgrade) => {
-    const currentLevel = gameState.masteryUpgrades[upgrade.id] || new Decimal(0);
+  // Handle hideout upgrade purchase
+  const purchaseHideoutUpgrade = useCallback((upgrade: MasteryUpgrade) => {
+    const currentLevel = gameState.hideoutUpgrades[upgrade.id] || new Decimal(0);
     const cost = calculateMasteryUpgradeCost(upgrade, currentLevel);
     
-    if (gameState.masteryPoints.gte(cost) && currentLevel.lt(upgrade.maxLevel)) {
+    if (gameState.skillPoints.gte(cost) && currentLevel.lt(upgrade.maxLevel)) {
       setGameState(prev => {
-        const newMasteryUpgrades = { ...prev.masteryUpgrades };
-        newMasteryUpgrades[upgrade.id] = currentLevel.add(1);
+        const newHideoutUpgrades = { ...prev.hideoutUpgrades };
+        newHideoutUpgrades[upgrade.id] = currentLevel.add(1);
         
         return {
           ...prev,
-          masteryPoints: prev.masteryPoints.sub(cost),
-          masteryUpgrades: newMasteryUpgrades,
+          skillPoints: prev.skillPoints.sub(cost),
+          hideoutUpgrades: newHideoutUpgrades,
         };
       });
     }
-  }, [gameState.masteryPoints, gameState.masteryUpgrades]);
+  }, [gameState.skillPoints, gameState.hideoutUpgrades]);
 
-  // Handle minion last-hit click
-  const handleLastHit = useCallback(() => {
+  // Handle raid extraction click
+  const handleExtraction = useCallback(() => {
     const rankBonus = getRankBonus(gameState.rank);
-    const masteryBonus = calculateMasteryBonus(gameState.masteryUpgrades);
-    const totalMultiplier = masteryBonus.globalMultiplier.mul(rankBonus);
+    const hideoutBonus = calculateMasteryBonus(gameState.hideoutUpgrades);
+    const totalMultiplier = hideoutBonus.globalMultiplier.mul(rankBonus);
     
-    const goldGained = gameState.clickValue.mul(totalMultiplier);
+    const rublesGained = gameState.lootValue.mul(totalMultiplier);
     const expMultiplier = calculateExperienceMultiplier(gameState.upgrades);
     const expGained = new Decimal(1).mul(expMultiplier).mul(totalMultiplier);
-    const lpGained = gameState.level >= 5 ? Math.max(1, Math.floor(rankBonus) + masteryBonus.lpBonus.toNumber()) : 0;
+    const xpGained = gameState.pmcLevel >= 5 ? Math.max(1, Math.floor(rankBonus) + hideoutBonus.lpBonus.toNumber()) : 0;
 
     setGameState(prev => ({
       ...prev,
-      gold: prev.gold.add(goldGained),
+      rubles: prev.rubles.add(rublesGained),
       experience: prev.experience.add(expGained),
-      totalGoldEarned: prev.totalGoldEarned.add(goldGained),
-      leaguePoints: prev.leaguePoints + lpGained,
+      totalRublesEarned: prev.totalRublesEarned.add(rublesGained),
+      experiencePoints: prev.experiencePoints + xpGained,
     }));
 
     // Visual feedback
-    setLastHitEffect(true);
-    setTimeout(() => setLastHitEffect(false), 200);
-  }, [gameState.clickValue, gameState.level, gameState.upgrades, gameState.masteryUpgrades, gameState.rank]);
+    setExtractionEffect(true);
+    setTimeout(() => setExtractionEffect(false), 200);
+  }, [gameState.lootValue, gameState.pmcLevel, gameState.upgrades, gameState.hideoutUpgrades, gameState.rank]);
 
-  const currentRankInfo = calculateRank(gameState.leaguePoints);
+  const currentRankInfo = calculateRank(gameState.experiencePoints);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 text-white">
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold mb-2 text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400">
-            LoL Clicker
+          <h1 className="text-4xl font-bold mb-2 text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-yellow-400">
+            EFT Clicker
           </h1>
-          <p className="text-gray-300">Rise through the ranks of the Rift</p>
+          <p className="text-gray-300">Survive raids and extract with legendary loot</p>
         </div>
 
         {/* Main Game Area */}
@@ -266,8 +266,8 @@ export default function Home() {
           <StatsPanel gameState={gameState} currentRankInfo={currentRankInfo} />
           <ClickArea 
             gameState={gameState} 
-            lastHitEffect={lastHitEffect} 
-            onLastHit={handleLastHit} 
+            extractionEffect={extractionEffect} 
+            onExtraction={handleExtraction} 
           />
         </div>
 
@@ -276,12 +276,12 @@ export default function Home() {
         <PrestigePanel 
           gameState={gameState} 
           onPrestige={handlePrestige}
-          onPurchaseMasteryUpgrade={purchaseMasteryUpgrade}
+          onPurchaseHideoutUpgrade={purchaseHideoutUpgrade}
         />
 
         {/* Footer */}
         <div className="text-center mt-8 text-gray-500 text-sm">
-          <p>Welcome to the Rift, Summoner. Your journey begins now.</p>
+          <p>Welcome to Tarkov, PMC. Your survival depends on your choices.</p>
         </div>
       </div>
     </div>

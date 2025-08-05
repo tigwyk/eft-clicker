@@ -1,202 +1,202 @@
 import Decimal from "break_eternity.js";
 import { Rank, Item, MasteryUpgrade } from "@/types/game";
 
-// LoL rank system
+// EFT PMC level system
 export const RANKS: Rank[] = [
-  { name: "Iron", divisions: 4, color: "#8B5A3C", lpRequired: 0 },
-  { name: "Bronze", divisions: 4, color: "#CD7F32", lpRequired: 400 },
-  { name: "Silver", divisions: 4, color: "#C0C0C0", lpRequired: 800 },
-  { name: "Gold", divisions: 4, color: "#FFD700", lpRequired: 1200 },
-  { name: "Platinum", divisions: 4, color: "#00CED1", lpRequired: 1600 },
-  { name: "Diamond", divisions: 4, color: "#40E0D0", lpRequired: 2000 },
-  { name: "Master", divisions: 1, color: "#9932CC", lpRequired: 2400 },
-  { name: "Grandmaster", divisions: 1, color: "#FF4500", lpRequired: 2700 },
-  { name: "Challenger", divisions: 1, color: "#FFD700", lpRequired: 3000 },
+  { name: "Scav", divisions: 1, color: "#8B4513", lpRequired: 0 },
+  { name: "Rat", divisions: 1, color: "#696969", lpRequired: 200 },
+  { name: "Rookie", divisions: 1, color: "#228B22", lpRequired: 500 },
+  { name: "Veteran", divisions: 1, color: "#4682B4", lpRequired: 1000 },
+  { name: "Elite", divisions: 1, color: "#9932CC", lpRequired: 1800 },
+  { name: "Chad", divisions: 1, color: "#FF6347", lpRequired: 2800 },
+  { name: "Kappa", divisions: 1, color: "#FFD700", lpRequired: 4000 },
+  { name: "Legend", divisions: 1, color: "#FF1493", lpRequired: 5500 },
+  { name: "Sherpa", divisions: 1, color: "#00FFFF", lpRequired: 7500 },
 ];
 
-// LP requirements per division (100 LP per division)
-export const LP_PER_DIVISION = 100;
+// XP requirements per level (200 XP per level base)
+export const XP_PER_LEVEL = 200;
 
-// Rank bonus multipliers (applied to all gold/XP gains)
+// PMC level bonus multipliers (applied to all rubles/XP gains)
 export const RANK_BONUSES: { [rankName: string]: number } = {
-  "Iron": 1.0,
-  "Bronze": 1.1,
-  "Silver": 1.25,
-  "Gold": 1.5,
-  "Platinum": 1.75,
-  "Diamond": 2.0,
-  "Master": 2.5,
-  "Grandmaster": 3.0,
-  "Challenger": 4.0,
+  "Scav": 1.0,
+  "Rat": 1.1,
+  "Rookie": 1.25,
+  "Veteran": 1.5,
+  "Elite": 1.75,
+  "Chad": 2.0,
+  "Kappa": 2.5,
+  "Legend": 3.0,
+  "Sherpa": 4.0,
 };
 
-// LoL Items for upgrades
+// EFT Gear for upgrades
 export const ITEMS: Item[] = [
-  // Starting Items
+  // Starting Gear
   {
-    id: 'dorans_blade',
-    name: "Doran's Blade",
-    description: 'Increases gold per last-hit',
-    baseCost: new Decimal(15),
+    id: 'makarov_pm',
+    name: 'Makarov PM',
+    description: 'Increases rubles per raid extraction',
+    baseCost: new Decimal(15000),
     tier: 'starting',
-    effect: { type: 'click_multiplier', value: new Decimal(1.5) },
-    icon: '⚔️',
+    effect: { type: 'loot_multiplier', value: new Decimal(1.5) },
+    icon: '🔫',
     color: '#8B4513'
   },
   {
-    id: 'dorans_ring',
-    name: "Doran's Ring",
-    description: 'Provides passive gold generation',
-    baseCost: new Decimal(25),
+    id: 'scav_backpack',
+    name: 'Scav Backpack',
+    description: 'Provides passive ruble generation',
+    baseCost: new Decimal(25000),
     tier: 'starting',
-    effect: { type: 'passive_gold', value: new Decimal(1) },
-    icon: '💍',
-    color: '#4169E1'
+    effect: { type: 'passive_rubles', value: new Decimal(1) },
+    icon: '🎒',
+    color: '#654321'
   },
   
-  // Basic Items
+  // Basic Gear
   {
-    id: 'long_sword',
-    name: 'Long Sword',
-    description: 'Significantly increases last-hit damage',
-    baseCost: new Decimal(100),
+    id: 'ak74',
+    name: 'AK-74',
+    description: 'Significantly increases loot efficiency',
+    baseCost: new Decimal(100000),
     tier: 'basic',
-    effect: { type: 'click_multiplier', value: new Decimal(2) },
-    icon: '🗡️',
-    color: '#C0C0C0'
+    effect: { type: 'loot_multiplier', value: new Decimal(2) },
+    icon: '🔫',
+    color: '#8B4513'
   },
   {
-    id: 'amplifying_tome',
-    name: 'Amplifying Tome',
+    id: 'alpha_container',
+    name: 'Alpha Container',
     description: 'Boosts experience gain',
-    baseCost: new Decimal(150),
+    baseCost: new Decimal(150000),
     tier: 'basic',
     effect: { type: 'experience_bonus', value: new Decimal(2) },
-    icon: '📖',
-    color: '#9932CC'
+    icon: '📦',
+    color: '#4169E1'
   },
   {
-    id: 'rejuvenation_bead',
-    name: 'Rejuvenation Bead',
-    description: 'Steady passive income',
-    baseCost: new Decimal(200),
+    id: 'salewa',
+    name: 'Salewa First Aid Kit',
+    description: 'Steady passive ruble income',
+    baseCost: new Decimal(200000),
     tier: 'basic',
-    effect: { type: 'passive_gold', value: new Decimal(5) },
-    icon: '🔮',
-    color: '#32CD32'
+    effect: { type: 'passive_rubles', value: new Decimal(5) },
+    icon: '🏥',
+    color: '#FF0000'
   },
   
-  // Epic Items
+  // Military Gear
   {
-    id: 'bf_sword',
-    name: 'B.F. Sword',
-    description: 'Massive damage increase',
-    baseCost: new Decimal(500),
+    id: 'm4a1',
+    name: 'M4A1',
+    description: 'Massive loot efficiency increase',
+    baseCost: new Decimal(500000),
     tier: 'epic',
-    effect: { type: 'click_multiplier', value: new Decimal(3) },
-    icon: '⚡',
-    color: '#FF6347'
+    effect: { type: 'loot_multiplier', value: new Decimal(3) },
+    icon: '🔫',
+    color: '#2F4F4F'
   },
   {
-    id: 'pickaxe',
-    name: 'Pickaxe',
-    description: 'Enhanced farming efficiency',
-    baseCost: new Decimal(750),
+    id: 'bitcoin_farm',
+    name: 'Bitcoin Farm',
+    description: 'Enhanced passive ruble generation',
+    baseCost: new Decimal(750000),
     tier: 'epic',
-    effect: { type: 'passive_gold', value: new Decimal(15) },
-    icon: '⛏️',
+    effect: { type: 'passive_rubles', value: new Decimal(15) },
+    icon: '₿',
     color: '#FFD700'
   },
   
-  // Legendary Items
+  // Elite Gear
   {
-    id: 'infinity_edge',
-    name: 'Infinity Edge',
-    description: 'Critical last-hit multiplier',
-    baseCost: new Decimal(2000),
+    id: 'hk416',
+    name: 'HK416',
+    description: 'Elite tactical loot multiplier',
+    baseCost: new Decimal(2000000),
     tier: 'legendary',
-    effect: { type: 'click_multiplier', value: new Decimal(5) },
-    icon: '💎',
-    color: '#FF1493'
+    effect: { type: 'loot_multiplier', value: new Decimal(5) },
+    icon: '🔫',
+    color: '#000000'
   },
   {
-    id: 'blade_of_ruined_king',
-    name: 'Blade of the Ruined King',
-    description: 'Sustain and continuous income',
-    baseCost: new Decimal(3000),
+    id: 'intelligence_center',
+    name: 'Intelligence Center',
+    description: 'High-tech passive ruble generation',
+    baseCost: new Decimal(3000000),
     tier: 'legendary',
-    effect: { type: 'passive_gold', value: new Decimal(50) },
-    icon: '👑',
-    color: '#8A2BE2'
+    effect: { type: 'passive_rubles', value: new Decimal(50) },
+    icon: '🖥️',
+    color: '#00FFFF'
   },
   
-  // Mythic Items
+  // Legendary Gear
   {
-    id: 'kraken_slayer',
-    name: 'Kraken Slayer',
-    description: 'Every third attack deals massive bonus gold',
-    baseCost: new Decimal(10000),
+    id: 'ash12',
+    name: 'ASh-12',
+    description: 'Legendary assault rifle with massive loot efficiency',
+    baseCost: new Decimal(10000000),
     tier: 'mythic',
-    effect: { type: 'click_multiplier', value: new Decimal(10) },
-    icon: '🔱',
-    color: '#FF4500'
+    effect: { type: 'loot_multiplier', value: new Decimal(10) },
+    icon: '🔫',
+    color: '#FFD700'
   },
   {
-    id: 'riftmaker',
-    name: 'Riftmaker',
-    description: 'Tears through the rift for massive passive income',
-    baseCost: new Decimal(15000),
+    id: 'red_keycard',
+    name: 'Red Keycard',
+    description: 'Access to the most valuable loot areas',
+    baseCost: new Decimal(15000000),
     tier: 'mythic',
-    effect: { type: 'passive_gold', value: new Decimal(200) },
-    icon: '🌌',
-    color: '#4B0082'
+    effect: { type: 'passive_rubles', value: new Decimal(200) },
+    icon: '🗝️',
+    color: '#FF0000'
   }
 ];
 
-// Mastery upgrades for prestige system
+// Hideout upgrades for wipe system
 export const MASTERY_UPGRADES: MasteryUpgrade[] = [
   {
-    id: 'champion_mastery',
-    name: 'Champion Mastery',
-    description: 'Increases all gold and XP gains globally',
+    id: 'survival_expertise',
+    name: 'Survival Expertise',
+    description: 'Increases all ruble and XP gains globally',
     baseCost: new Decimal(1),
     effect: { type: 'global_multiplier', value: new Decimal(1.1) },
     maxLevel: 50,
     icon: '🏆'
   },
   {
-    id: 'wealthy_start',
-    name: 'Wealthy Start',
-    description: 'Begin each season with bonus starting gold',
+    id: 'stash_value',
+    name: 'Stash Value',
+    description: 'Begin each wipe with bonus starting rubles',
     baseCost: new Decimal(2),
-    effect: { type: 'starting_gold', value: new Decimal(100) },
+    effect: { type: 'starting_rubles', value: new Decimal(100000) },
     maxLevel: 25,
     icon: '💰'
   },
   {
-    id: 'ranked_expertise',
-    name: 'Ranked Expertise',
-    description: 'Gain bonus LP from each last-hit',
+    id: 'combat_experience',
+    name: 'Combat Experience',
+    description: 'Gain bonus XP from each raid extraction',
     baseCost: new Decimal(3),
-    effect: { type: 'lp_bonus', value: new Decimal(1) },
+    effect: { type: 'xp_bonus', value: new Decimal(1) },
     maxLevel: 20,
     icon: '⭐'
   },
   {
-    id: 'item_knowledge',
-    name: 'Item Knowledge',
-    description: 'Reduces the cost of all item upgrades',
+    id: 'flea_market',
+    name: 'Flea Market',
+    description: 'Reduces the cost of all gear upgrades',
     baseCost: new Decimal(5),
-    effect: { type: 'item_discount', value: new Decimal(0.95) },
+    effect: { type: 'gear_discount', value: new Decimal(0.95) },
     maxLevel: 15,
-    icon: '📚'
+    icon: '🏪'
   }
 ];
 
-// Calculate mastery points gained from prestige
-export function calculateMasteryPointsGained(totalGoldEarned: Decimal, leaguePoints: number): Decimal {
-  // Base formula: (total gold earned / 10000) + (LP / 100)
-  const goldBonus = totalGoldEarned.div(10000);
-  const lpBonus = new Decimal(leaguePoints).div(100);
-  return goldBonus.add(lpBonus).floor();
+// Calculate skill points gained from wipe
+export function calculateMasteryPointsGained(totalRublesEarned: Decimal, pmcLevel: number): Decimal {
+  // Base formula: (total rubles earned / 1000000) + (PMC Level / 5)
+  const rubleBonus = totalRublesEarned.div(1000000);
+  const levelBonus = new Decimal(pmcLevel).div(5);
+  return rubleBonus.add(levelBonus).floor();
 }

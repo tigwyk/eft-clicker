@@ -9,18 +9,18 @@ interface ItemShopProps {
 }
 
 export default function ItemShop({ gameState, onPurchaseItem }: ItemShopProps) {
-  const masteryBonus = calculateMasteryBonus(gameState.masteryUpgrades);
+  const hideoutBonus = calculateMasteryBonus(gameState.hideoutUpgrades);
 
   return (
     <div className="mt-8">
       <div className="bg-gray-800/50 backdrop-blur-sm rounded-lg p-6 border border-gray-700">
-        <h2 className="text-2xl font-bold mb-6 text-center">Item Shop</h2>
+        <h2 className="text-2xl font-bold mb-6 text-center">Gear Shop</h2>
         
-        {/* Show mastery discount if applicable */}
-        {masteryBonus.itemDiscount.lt(1) && (
+        {/* Show flea market discount if applicable */}
+        {hideoutBonus.itemDiscount.lt(1) && (
           <div className="text-center mb-4">
-            <span className="bg-purple-600 text-white px-3 py-1 rounded-full text-sm">
-              {Math.round((1 - masteryBonus.itemDiscount.toNumber()) * 100)}% Mastery Discount Active
+            <span className="bg-green-600 text-white px-3 py-1 rounded-full text-sm">
+              {Math.round((1 - hideoutBonus.itemDiscount.toNumber()) * 100)}% Flea Market Discount Active
             </span>
           </div>
         )}
@@ -30,8 +30,8 @@ export default function ItemShop({ gameState, onPurchaseItem }: ItemShopProps) {
           {ITEMS.map(item => {
             const currentLevel = gameState.upgrades[item.id] || new Decimal(0);
             const baseCost = calculateUpgradeCost(item, currentLevel);
-            const cost = baseCost.mul(masteryBonus.itemDiscount);
-            const canAfford = gameState.gold.gte(cost);
+            const cost = baseCost.mul(hideoutBonus.itemDiscount);
+            const canAfford = gameState.rubles.gte(cost);
             
             return (
               <div
@@ -45,13 +45,13 @@ export default function ItemShop({ gameState, onPurchaseItem }: ItemShopProps) {
                 `}
                 onClick={() => canAfford && onPurchaseItem(item)}
               >
-                {/* Item Tier Badge */}
+                {/* Gear Tier Badge */}
                 <div className={`
                   absolute -top-2 -right-2 px-2 py-1 rounded-full text-xs font-bold
                   ${item.tier === 'starting' && 'bg-gray-600 text-white'}
                   ${item.tier === 'basic' && 'bg-green-600 text-white'}
-                  ${item.tier === 'epic' && 'bg-purple-600 text-white'}
-                  ${item.tier === 'legendary' && 'bg-orange-600 text-white'}
+                  ${item.tier === 'epic' && 'bg-blue-600 text-white'}
+                  ${item.tier === 'legendary' && 'bg-purple-600 text-white'}
                   ${item.tier === 'mythic' && 'bg-red-600 text-white'}
                 `}>
                   {item.tier.toUpperCase()}
@@ -83,14 +83,14 @@ export default function ItemShop({ gameState, onPurchaseItem }: ItemShopProps) {
                 
                 {/* Effect Description */}
                 <div className="text-xs text-center mb-3">
-                  {item.effect.type === 'click_multiplier' && (
+                  {item.effect.type === 'loot_multiplier' && (
                     <span className="text-red-400">
-                      +{item.effect.value.toString()}x click damage
+                      +{item.effect.value.toString()}x loot efficiency
                     </span>
                   )}
-                  {item.effect.type === 'passive_gold' && (
+                  {item.effect.type === 'passive_rubles' && (
                     <span className="text-green-400">
-                      +{item.effect.value.toString()} gold/sec
+                      +{item.effect.value.toString()} rubles/sec
                     </span>
                   )}
                   {item.effect.type === 'experience_bonus' && (
@@ -106,7 +106,7 @@ export default function ItemShop({ gameState, onPurchaseItem }: ItemShopProps) {
                     text-sm font-bold
                     ${canAfford ? 'text-yellow-400' : 'text-red-400'}
                   `}>
-                    {formatNumber(cost)}g
+                    {formatNumber(cost)}₽
                   </span>
                 </div>
                 
@@ -121,8 +121,8 @@ export default function ItemShop({ gameState, onPurchaseItem }: ItemShopProps) {
         
         {/* Shop Instructions */}
         <div className="mt-6 text-center text-sm text-gray-400">
-          <p>Purchase items to increase your farming efficiency and passive income!</p>
-          <p className="mt-1">Items scale with exponential costs (1.15x per level)</p>
+          <p>Purchase gear to increase your loot efficiency and passive ruble income!</p>
+          <p className="mt-1">Gear scales with exponential costs (1.15x per level)</p>
         </div>
       </div>
     </div>

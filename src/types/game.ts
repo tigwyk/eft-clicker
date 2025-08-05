@@ -8,7 +8,7 @@ export interface Item {
   baseCost: Decimal;
   tier: 'starting' | 'basic' | 'epic' | 'legendary' | 'mythic';
   effect: {
-    type: 'click_multiplier' | 'passive_gold' | 'experience_bonus';
+    type: 'loot_multiplier' | 'passive_rubles' | 'experience_bonus';
     value: Decimal;
   };
   icon: string;
@@ -22,7 +22,7 @@ export interface MasteryUpgrade {
   description: string;
   baseCost: Decimal;
   effect: {
-    type: 'global_multiplier' | 'starting_gold' | 'lp_bonus' | 'item_discount';
+    type: 'global_multiplier' | 'starting_rubles' | 'xp_bonus' | 'gear_discount';
     value: Decimal;
   };
   maxLevel: number;
@@ -31,23 +31,23 @@ export interface MasteryUpgrade {
 
 // Game state interface
 export interface GameState {
-  gold: Decimal;
+  rubles: Decimal;
   experience: Decimal;
-  level: number;
-  clickValue: Decimal;
-  goldPerSecond: Decimal;
-  totalGoldEarned: Decimal;
+  pmcLevel: number;
+  lootValue: Decimal;
+  rublesPerSecond: Decimal;
+  totalRublesEarned: Decimal;
   rank: string;
   division: number;
-  leaguePoints: number;
+  experiencePoints: number;
   upgrades: {
-    [itemId: string]: Decimal;
+    [gearId: string]: Decimal;
   };
-  // Prestige system
-  masteryPoints: Decimal;
-  totalMasteryPoints: Decimal;
-  seasonCount: number;
-  masteryUpgrades: {
+  // Wipe system
+  skillPoints: Decimal;
+  totalSkillPoints: Decimal;
+  wipeCount: number;
+  hideoutUpgrades: {
     [upgradeId: string]: Decimal;
   };
 }
@@ -60,7 +60,7 @@ export interface Rank {
   lpRequired: number;
 }
 
-// Rank info interface
+// PMC Level info interface
 export interface RankInfo {
   rank: string;
   division: number;
